@@ -1,5 +1,8 @@
 package com.main_group_ekn47.eventlib.event_lib_messaging_starter;
 
+
+
+
 import com.main_group_ekn47.eventlib.core.MessagePublisher;
 import com.main_group_ekn47.eventlib.monitoring.LoggingHandler;
 import com.main_group_ekn47.eventlib.producer.OutboxEvent;
@@ -12,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.data.r2dbc.DataR2dbcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Import;
+import org.springframework.data.r2dbc.repository.config.EnableR2dbcRepositories;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -32,10 +36,15 @@ import static org.mockito.Mockito.times;
  * Se enfoca en verificar que los eventos pendientes se publican y se marcan como publicados.
  */
 @ExtendWith(SpringExtension.class)
+//@DataR2dbcTest
 @DataR2dbcTest
+
+
 @Testcontainers
-// Importa la clase del publicador y sus dependencias (excepto las que ya provee @DataR2dbcTest o las mockeadas)
-@Import({OutboxPublisher.class, LoggingHandler.class})
+// Se ha agregado OutboxRepository.class al @Import
+@EnableR2dbcRepositories(basePackages = "com.main_group_ekn47.eventlib.producer")
+
+@Import({OutboxPublisher.class, LoggingHandler.class, OutboxRepository.class, EventLibMessagingStarterApplicationTests.TestConfig.class})
 class OutboxPublisherTest {
 
     // Contenedor de PostgreSQL para las pruebas de integracion
@@ -78,7 +87,6 @@ class OutboxPublisherTest {
         // Configura el mock para que no haga nada cuando se llame al metodo 'publish'
         doNothing().when(messagePublisher).publish(any(), any(), any());
         System.out.println("llegamos a las pruebas 2");
-
     }
 
     @Test
